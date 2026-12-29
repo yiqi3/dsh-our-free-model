@@ -512,7 +512,8 @@ for (let i = 0; i < 12; i += 1) {
 const bigMessages = [...bigParts, { role: 'user', content: [{ type: 'text', text: '最后一条必须保留' }] }]
 await collect({ provider: 'trae', model, sessionId: 'session-oversize', messages: bigMessages, tools: [tool] })
 const bigPrompt = requests.at(-1).body.user_input.messages[0].text_content
-assert.ok(Buffer.byteLength(bigPrompt, 'utf8') <= 460 * 1024, 'prompt stays within the upstream byte limit')
+assert.ok(Buffer.byteLength(bigPrompt, 'utf8') <= 400 * 1024, 'prompt stays within the compressed byte budget')
+assert.ok(Buffer.byteLength(requests.at(-1).body.query, 'utf8') <= 480 * 1024, 'escaped query JSON also stays under the upstream U002 limit')
 assert.match(bigPrompt, /earlier message\(s\) omitted/, 'old messages are folded into an omission marker')
 assert.match(bigPrompt, /最后一条必须保留/, 'the newest message is kept')
 

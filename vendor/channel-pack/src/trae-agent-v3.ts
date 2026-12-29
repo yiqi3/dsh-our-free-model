@@ -526,12 +526,14 @@ function contentText(content: unknown): string {
 }
 
 /**
- * 上游对 create_agent_task 的 prompt 文本有约 500.8 KB 的 UTF-8 字节硬上限：
- * 超过即返回 HTTP 403 `{"code":4011,"message":"access_rejected [U002]"}`，
- * 与 session_id / 账号无关（实测 500,797 B 通过、500,847 B 被拒）。这里留出余量，
- * 按 460 KiB 预算从最新消息往前保留，超出的旧消息折叠成省略标记。
+ * 上游对 create_agent_task 的请求有约 500.8 KB 的 UTF-8 字节硬上限：
+ * 超限即返回 HTTP 403 `{"code":4011,"message":"access_rejected [U002]"}`。
+ * 上游检查的是包含 JSON 转义后的字段（`query` 比 `text_content` 多出换行/引号转义，
+ * 实测 text_content 470,741 B → query 500,880 B 被拒）；同时整包请求体也会随
+ * prompt 在 `render_context` 中多处重复而膨胀。这里按 400 KiB 预算压缩 transcript，
+ * 给 JSON 转义和请求体留出足够余量。
  */
-export const TRAE_AGENT_V3_PROMPT_MAX_BYTES = 460 * 1024
+export const TRAE_AGENT_V3_PROMPT_MAX_BYTES = 400 * 1024
 
 const AGENT_V3_TRANSCRIPT_HEADER = '## Conversation Transcript\n\n'
 const AGENT_V3_TRANSCRIPT_SEP = '\n\n'

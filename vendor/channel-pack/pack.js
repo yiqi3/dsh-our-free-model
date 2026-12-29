@@ -41971,7 +41971,7 @@ function contentText(content) {
   if (!Array.isArray(content)) return "";
   return content.filter((block) => block?.type === "text" && typeof block.text === "string").map((block) => block.text).join("\n");
 }
-var TRAE_AGENT_V3_PROMPT_MAX_BYTES = 460 * 1024;
+var TRAE_AGENT_V3_PROMPT_MAX_BYTES = 400 * 1024;
 var AGENT_V3_TRANSCRIPT_HEADER = "## Conversation Transcript\n\n";
 var AGENT_V3_TRANSCRIPT_SEP = "\n\n";
 var AGENT_V3_OMITTED_LINE = "[... {n} earlier message(s) omitted to stay under the upstream prompt size limit ...]";
